@@ -9,7 +9,7 @@ class AccountPaymentRegister(models.TransientModel):
     _inherit = "account.payment.register"
 
     apply_fee = fields.Boolean(string="Apply Fee", default=False)
-    payment_fee = fields.Monetary(string="Apply Fee", currency_field='company_currency_id')
+    payment_fee = fields.Monetary(string="Payment Fee", currency_field='company_currency_id')
     fee_debit_account_id = fields.Many2one('account.account', string="Fee Debit account")
     fee_credit_account_id = fields.Many2one('account.account', string="Fee Credit account")
 
@@ -31,7 +31,7 @@ class AccountPaymentRegister(models.TransientModel):
             self._create_payment_fee_journal_entry()
 
     def _create_payments(self):
-        res = super(AccountPaymentRegister, self).action_create_payments()
+        res = super(AccountPaymentRegister, self)._create_payments()
         if self.apply_fee and self.payment_fee > 0:
             pass
             # self._create_payment_fee_journal_entry(res)
@@ -61,7 +61,7 @@ class AccountPaymentRegister(models.TransientModel):
                 }),
             ]
         }
-        move = self.env['account.move.line'].create(move_vals)
+        move = self.env['account.move'].create(move_vals)
         move.action_post()
 
 
